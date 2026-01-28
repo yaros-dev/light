@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Моніторинг вузлів з АКБ</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <h1>Моніторинг вузлів з АКБ</h1>
+      <p>Єдиний простір для перевірок, статусів та прогнозу ризиків відключень.</p>
+    </div>
+    <button id="seed-data" class="ghost">Заповнити тестовими даними</button>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Нова/оновлена перевірка</h2>
+      <form id="node-form">
+        <div class="grid">
+          <label>
+            Назва вузла
+            <input type="text" name="name" placeholder="Напр.: ЖК Карат" required />
+          </label>
+          <label>
+            IP / ID
+            <input type="text" name="ip" placeholder="10.245.120.60" />
+          </label>
+          <label>
+            Локація / група
+            <input type="text" name="group" placeholder="Бориспіль" />
+          </label>
+          <label>
+            Тип моніторингу
+            <select name="monitoring" required>
+              <option value="zabbix">Zabbix</option>
+              <option value="manual">Ручний</option>
+            </select>
+          </label>
+          <label>
+            Час без світла, год
+            <input type="number" name="outageHours" min="0" step="0.5" placeholder="0" />
+          </label>
+          <label>
+            Остання перевірка
+            <input type="datetime-local" name="lastCheck" />
+          </label>
+          <label class="full">
+            Коментар
+            <textarea name="notes" rows="2" placeholder="Що перевіряли, кому писали, що плануємо."></textarea>
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit">Зберегти перевірку</button>
+          <button type="reset" class="ghost">Очистити</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Аналітика</h2>
+        <div class="panel-actions">
+          <label>
+            Горизонт прогнозу (год)
+            <input type="number" id="forecast-window" min="1" step="1" value="4" />
+          </label>
+          <button id="export-json" class="ghost">Експорт JSON</button>
+          <label class="ghost file-label">
+            Імпорт JSON
+            <input type="file" id="import-json" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+      <div class="analytics-grid">
+        <div class="metric">
+          <h3>Вузли в роботі</h3>
+          <p id="total-nodes">0</p>
+        </div>
+        <div class="metric">
+          <h3>Без світла понад 4 год</h3>
+          <p id="over-4h">0</p>
+        </div>
+        <div class="metric">
+          <h3>Потрібна перевірка зараз</h3>
+          <p id="due-checks">0</p>
+        </div>
+        <div class="metric">
+          <h3>Ризик падіння (прогноз)</h3>
+          <p id="forecast-risk">0</p>
+        </div>
+      </div>
+      <div class="alerts">
+        <h3>Пріоритетні вузли</h3>
+        <ul id="priority-list" class="list"></ul>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Перелік вузлів</h2>
+        <div class="panel-actions">
+          <input id="search" type="search" placeholder="Пошук за назвою, IP або групою" />
+          <select id="filter-monitoring">
+            <option value="all">Всі типи</option>
+            <option value="zabbix">Zabbix</option>
+            <option value="manual">Ручний</option>
+          </select>
+          <select id="filter-status">
+            <option value="all">Всі статуси</option>
+            <option value="critical">Критично</option>
+            <option value="warning">Потрібна увага</option>
+            <option value="ok">Ок</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Вузол</th>
+              <th>IP / ID</th>
+              <th>Група</th>
+              <th>Моніторинг</th>
+              <th>Без світла, год</th>
+              <th>Остання перевірка</th>
+              <th>Статус</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody id="node-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <template id="row-template">
+    <tr>
+      <td class="name"></td>
+      <td class="ip"></td>
+      <td class="group"></td>
+      <td class="monitoring"></td>
+      <td class="outage"></td>
+      <td class="last-check"></td>
+      <td class="status">
+        <span class="pill"></span>
+      </td>
+      <td class="actions">
+        <button class="edit ghost">Редагувати</button>
+        <button class="remove danger">Видалити</button>
+      </td>
+    </tr>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
